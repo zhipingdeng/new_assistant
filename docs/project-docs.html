@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECS 智选商城 - AI 智能客服系统</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-code: #1e293b;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --text-code: #e2e8f0;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-code);
+            color: var(--text-code);
+            overflow-y: auto;
+            z-index: 100;
+            padding: 24px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: var(--primary-light);
+        }
+
+        .nav-section {
+            padding: 8px 16px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            padding: 8px 8px 4px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 8px 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            border-radius: 6px;
+            transition: all 0.15s;
+            margin: 2px 0;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--accent) 100%);
+            color: #fff;
+            padding: 80px 48px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .hero .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            max-width: 640px;
+            position: relative;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Content Area */
+        .content {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 48px 80px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 56px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            display: inline-block;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+
+        .card-icon.blue { background: #eff6ff; color: #3b82f6; }
+        .card-icon.green { background: #ecfdf5; color: #10b981; }
+        .card-icon.purple { background: #f5f3ff; color: #8b5cf6; }
+        .card-icon.orange { background: #fff7ed; color: #f97316; }
+        .card-icon.cyan { background: #ecfeff; color: #06b6d4; }
+        .card-icon.pink { background: #fdf2f8; color: #ec4899; }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Tech Stack Table */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            font-size: 14px;
+        }
+
+        thead th {
+            background: var(--bg-code);
+            color: #fff;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        .tech-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            background: #eff6ff;
+            color: var(--primary);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-code);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 16px 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .code-header span {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots i {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .code-dots i:nth-child(1) { background: #ef4444; }
+        .code-dots i:nth-child(2) { background: #f59e0b; }
+        .code-dots i:nth-child(3) { background: #10b981; }
+
+        pre {
+            padding: 16px 20px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-code);
+        }
+
+        pre code {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+        }
+
+        .code-comment { color: #64748b; }
+        .code-keyword { color: #c084fc; }
+        .code-string { color: #86efac; }
+        .code-variable { color: #7dd3fc; }
+        .code-number { color: #fdba74; }
+
+        /* Steps */
+        .steps {
+            position: relative;
+            padding-left: 36px;
+            margin: 20px 0;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .step {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            position: absolute;
+            left: -36px;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        .step h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-top: 4px;
+        }
+
+        .step p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .info-box.tip {
+            background: #ecfdf5;
+            border-left: 4px solid var(--success);
+            color: #065f46;
+        }
+
+        .info-box.warning {
+            background: #fffbeb;
+            border-left: 4px solid var(--warning);
+            color: #92400e;
+        }
+
+        .info-box.danger {
+            background: #fef2f2;
+            border-left: 4px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .info-box-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Architecture Diagram */
+        .arch-diagram {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 700px;
+        }
+
+        .arch-layer {
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            position: relative;
+        }
+
+        .arch-layer-title {
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: var(--bg-card);
+            padding: 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .arch-layer.frontend { border-color: #818cf8; }
+        .arch-layer.frontend .arch-layer-title { color: #818cf8; }
+        .arch-layer.backend { border-color: #06b6d4; }
+        .arch-layer.backend .arch-layer-title { color: #06b6d4; }
+        .arch-layer.agents { border-color: #10b981; }
+        .arch-layer.agents .arch-layer-title { color: #10b981; }
+        .arch-layer.tools { border-color: #f59e0b; }
+        .arch-layer.tools .arch-layer-title { color: #f59e0b; }
+        .arch-layer.data { border-color: #ef4444; }
+        .arch-layer.data .arch-layer-title { color: #ef4444; }
+
+        .arch-nodes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .arch-node {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .arch-node.primary { background: #eff6ff; color: #3b82f6; border: 1px solid #bfdbfe; }
+        .arch-node.success { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .arch-node.warning { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .arch-node.danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .arch-node.purple { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+        .arch-node.cyan { background: #ecfeff; color: #0891b2; border: 1px solid #a5f3fc; }
+
+        .arch-arrow {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        /* Endpoint List */
+        .endpoint-group {
+            margin: 16px 0;
+        }
+
+        .endpoint-group-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+
+        .endpoint:hover {
+            background: #f8fafc;
+        }
+
+        .method {
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: monospace;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .method.get { background: #dbeafe; color: #1d4ed8; }
+        .method.post { background: #d1fae5; color: #047857; }
+        .method.delete { background: #fee2e2; color: #b91c1c; }
+
+        .endpoint-path {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .endpoint-desc {
+            margin-left: auto;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* DB Schema */
+        .db-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .db-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .db-group h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .db-table {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 3px 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .db-table::before {
+            content: '⊞ ';
+            color: var(--primary-light);
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            margin: 16px 0;
+        }
+
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .checklist li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 200;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main {
+                margin-left: 0;
+            }
+            .hero {
+                padding: 60px 24px 40px;
+            }
+            .hero h1 {
+                font-size: 28px;
+            }
+            .content {
+                padding: 24px 20px 60px;
+            }
+            .mobile-toggle {
+                display: flex;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .endpoint {
+                flex-wrap: wrap;
+            }
+            .endpoint-desc {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 2px;
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .section-anchor {
+            scroll-margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Toggle -->
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <h1>ECS 智选商城</h1>
+        <p>AI 智能客服系统</p>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">项目介绍</div>
+        <a href="#overview" class="nav-link active">项目概述</a>
+        <a href="#capabilities" class="nav-link">核心能力</a>
+        <a href="#tech-stack" class="nav-link">技术栈</a>
+        <a href="#architecture" class="nav-link">系统架构</a>
+        <a href="#structure" class="nav-link">项目结构</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">运行说明</div>
+        <a href="#requirements" class="nav-link">环境要求</a>
+        <a href="#setup" class="nav-link">环境搭建</a>
+        <a href="#config" class="nav-link">配置说明</a>
+        <a href="#startup" class="nav-link">启动服务</a>
+        <a href="#api" class="nav-link">API 接口</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">附录</div>
+        <a href="#database" class="nav-link">数据库设计</a>
+        <a href="#knowledge-base" class="nav-link">RAG 知识库</a>
+        <a href="#deployment" class="nav-link">部署说明</a>
+        <a href="#troubleshooting" class="nav-link">故障排查</a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>ECS 智选商城</h1>
+        <p class="subtitle">基于 LangChain / LangGraph 多智能体架构的 AI 智能客服系统，提供订单、物流、售后、商品、FAQ 全链路客户服务能力。</p>
+        <div class="hero-badges">
+            <span class="hero-badge">LangGraph 多智能体</span>
+            <span class="hero-badge">混合 RAG</span>
+            <span class="hero-badge">知识图谱</span>
+            <span class="hero-badge">SSE 流式响应</span>
+            <span class="hero-badge">Vue 3 + FastAPI</span>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- 项目概述 -->
+        <div class="section section-anchor" id="overview">
+            <h2 class="section-title">项目概述</h2>
+            <p class="section-desc">
+                本系统采用 <strong>Supervisor 多智能体模式</strong>，由一个主管智能体（Supervisor）负责用户意图识别与路由分发，
+                下辖 6 个专业子智能体处理不同业务场景。前端使用 Vue 3 构建单页应用，提供悬浮聊天窗口与 SSE 流式响应体验。
+                系统采用 LangChain / LangGraph 多智能体架构，实现了灵活的意图理解和强大的工具调用能力，配合 FAISS + BM25 混合 RAG 管线提供精准的知识问答服务。
+            </p>
+        </div>
+
+        <!-- 核心能力 -->
+        <div class="section section-anchor" id="capabilities">
+            <h2 class="section-title">核心能力</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon blue">📦</div>
+                    <h3>订单服务</h3>
+                    <p>查询订单列表、订单详情、修改收货地址、取消订单，支持多条件筛选与状态追踪</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon green">🚚</div>
+                    <h3>物流服务</h3>
+                    <p>物流信息查询、承运商列表、物流投诉提交，实时跟踪包裹状态</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon purple">🔄</div>
+                    <h3>售后服务</h3>
+                    <p>退款/退货/换货申请、符合条件商品筛选、售后原因智能推荐</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon orange">🛍️</div>
+                    <h3>商品咨询</h3>
+                    <p>基于 Neo4j 知识图谱的商品搜索与分类查询，理解复杂商品关系</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon cyan">💡</div>
+                    <h3>FAQ 答疑</h3>
+                    <p>FAISS + BM25 混合检索 + RRF 融合的政策文档问答，精准匹配用户问题</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon pink">💬</div>
+                    <h3>通用对话</h3>
+                    <p>大模型兜底回复，处理超出业务范围的通用咨询与闲聊</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术亮点 -->
+        <div class="section">
+            <h2 class="section-title">技术亮点</h2>
+            <div class="cards-grid" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+                <div class="card">
+                    <h3>🧠 多智能体编排</h3>
+                    <p>LangGraph StateGraph 实现 Supervisor → 6 Sub-Agent 的循环路由与协同推理</p>
+                </div>
+                <div class="card">
+                    <h3>🔍 混合 RAG</h3>
+                    <p>FAISS 稠密检索 + BM25 稀疏检索 + Reciprocal Rank Fusion 融合排序</p>
+                </div>
+                <div class="card">
+                    <h3>🕸️ 知识图谱 RAG</h3>
+                    <p>Neo4j 产品图谱 + Cypher 自动生成 / 校验 / 修正管线</p>
+                </div>
+                <div class="card">
+                    <h3>⚡ 流式响应</h3>
+                    <p>SSE (Server-Sent Events) 实时推送，前端逐字渲染，体验流畅</p>
+                </div>
+                <div class="card">
+                    <h3>🔐 JWT 认证</h3>
+                    <p>Access Token + Refresh Token 双令牌机制，安全可靠的用户鉴权</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术栈 -->
+        <div class="section section-anchor" id="tech-stack">
+            <h2 class="section-title">技术栈</h2>
+
+            <h3 style="margin: 20px 0 12px; font-size: 16px;">后端技术</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>类别</th><th>技术</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Web 框架</td><td><span class="tech-tag">FastAPI</span></td><td>高性能异步 Web 框架</td></tr>
+                        <tr><td>LLM 编排</td><td><span class="tech-tag">LangChain</span> <span class="tech-tag">LangGraph</span></td><td>多智能体图编排框架</td></tr>
+                        <tr><td>LLM 服务</td><td><span class="tech-tag">DashScope (Qwen)</span></td><td>阿里云通义千问大模型</td></tr>
+                        <tr><td>向量数据库</td><td><span class="tech-tag">FAISS</span></td><td>本地向量相似度检索</td></tr>
+                        <tr><td>Embedding</td><td><span class="tech-tag">BGE-base-zh</span></td><td>中文语义向量模型</td></tr>
+                        <tr><td>图数据库</td><td><span class="tech-tag">Neo4j</span></td><td>商品知识图谱存储与查询</td></tr>
+                        <tr><td>关系数据库</td><td><span class="tech-tag">MySQL</span> <span class="tech-tag">SQLAlchemy</span></td><td>业务数据持久化</td></tr>
+                        <tr><td>缓存/会话</td><td><span class="tech-tag">Redis</span></td><td>对话历史与速率限制</td></tr>
+                        <tr><td>认证</td><td><span class="tech-tag">JWT</span> <span class="tech-tag">bcrypt</span></td><td>令牌认证与密码加密</td></tr>
+                        <tr><td>中文分词</td><td><span class="tech-tag">jieba</span></td><td>BM25 稀疏检索分词</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin: 24px 0 12px; font-size: 16px;">前端技术</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>类别</th><th>技术</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>框架</td><td><span class="tech-tag">Vue 3.5</span></td><td>Composition API + &lt;script setup&gt;</td></tr>
+                        <tr><td>构建工具</td><td><span class="tech-tag">Vite 6</span></td><td>快速开发构建</td></tr>
+                        <tr><td>状态管理</td><td><span class="tech-tag">Pinia 2.2</span></td><td>全局状态管理</td></tr>
+                        <tr><td>路由</td><td><span class="tech-tag">Vue Router 4.4</span></td><td>SPA 路由</td></tr>
+                        <tr><td>HTTP 客户端</td><td><span class="tech-tag">Axios</span> + <span class="tech-tag">fetch</span></td><td>REST 请求与 SSE 流</td></tr>
+                        <tr><td>Markdown</td><td><span class="tech-tag">marked 12.0</span></td><td>助手消息渲染</td></tr>
+                        <tr><td>语言</td><td><span class="tech-tag">TypeScript 5.6</span></td><td>类型安全</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 系统架构 -->
+        <div class="section section-anchor" id="architecture">
+            <h2 class="section-title">系统架构</h2>
+            <p class="section-desc">系统采用前后端分离 + 多智能体分层架构，数据流自上而下经过 5 个逻辑层。</p>
+            <div class="arch-diagram">
+                <div class="arch-layers">
+                    <div class="arch-layer frontend">
+                        <span class="arch-layer-title">Frontend Layer</span>
+                        <div class="arch-nodes">
+                            <div class="arch-node primary">HomePage</div>
+                            <div class="arch-node primary">Login</div>
+                            <div class="arch-node primary">Register</div>
+                            <div class="arch-node primary">ChatWidget (SSE)</div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">▼ HTTP / SSE</div>
+                    <div class="arch-layer backend">
+                        <span class="arch-layer-title">API Layer (FastAPI)</span>
+                        <div class="arch-nodes">
+                            <div class="arch-node cyan">Auth Router</div>
+                            <div class="arch-node cyan">Chat Router</div>
+                            <div class="arch-node cyan">Region Router</div>
+                            <div class="arch-node cyan">Rate Limiter</div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">▼ Intent Classification</div>
+                    <div class="arch-layer agents">
+                        <span class="arch-layer-title">Agent Layer (LangGraph)</span>
+                        <div class="arch-nodes">
+                            <div class="arch-node purple">Supervisor</div>
+                        </div>
+                        <div style="text-align:center; color:#94a3b8; font-size:18px; margin: 8px 0;">▼ Routing</div>
+                        <div class="arch-nodes">
+                            <div class="arch-node success">Order Agent</div>
+                            <div class="arch-node success">Logistics Agent</div>
+                            <div class="arch-node success">PostSale Agent</div>
+                            <div class="arch-node success">Product Agent</div>
+                            <div class="arch-node success">FAQ Agent</div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">▼ Tool Invocation</div>
+                    <div class="arch-layer tools">
+                        <span class="arch-layer-title">Tools Layer</span>
+                        <div class="arch-nodes">
+                            <div class="arch-node warning">order_tools</div>
+                            <div class="arch-node warning">logistics_tools</div>
+                            <div class="arch-node warning">postsale_tools</div>
+                            <div class="arch-node warning">product_tools (Neo4j)</div>
+                            <div class="arch-node warning">faq_tools (RAG)</div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">▼ Data Access</div>
+                    <div class="arch-layer data">
+                        <span class="arch-layer-title">Data Layer</span>
+                        <div class="arch-nodes">
+                            <div class="arch-node danger">MySQL (订单/用户)</div>
+                            <div class="arch-node danger">Neo4j (商品图谱)</div>
+                            <div class="arch-node danger">FAISS (向量索引)</div>
+                            <div class="arch-node danger">Redis (会话/限流)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 项目结构 -->
+        <div class="section section-anchor" id="structure">
+            <h2 class="section-title">项目结构</h2>
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots"><i></i><i></i><i></i></div>
+                    <span>Project Structure</span>
+                </div>
+<pre><code>new_assistant/
+├── <span class="code-variable">.env</span>                              <span class="code-comment"># 环境变量配置</span>
+├── <span class="code-variable">README.md</span>                         <span class="code-comment"># 项目说明文档</span>
+├── <span class="code-variable">DEVELOPMENT.md</span>                    <span class="code-comment"># 项目开发文档</span>
+│
+├── <span class="code-keyword">langgraph_cs/</span>                     <span class="code-comment"># 主服务 - LangGraph 多智能体系统</span>
+│   ├── <span class="code-string">main.py</span>                       <span class="code-comment"># FastAPI 应用入口</span>
+│   ├── <span class="code-string">config.py</span>                     <span class="code-comment"># 配置管理</span>
+│   ├── <span class="code-keyword">agents/</span>                       <span class="code-comment"># 智能体模块</span>
+│   │   ├── <span class="code-string">state.py</span>                  <span class="code-comment"># 共享状态定义 (AgentState)</span>
+│   │   ├── <span class="code-string">supervisor.py</span>             <span class="code-comment"># 主管智能体 (意图分类 & 路由)</span>
+│   │   ├── <span class="code-string">graph_builder.py</span>          <span class="code-comment"># LangGraph StateGraph 构建</span>
+│   │   ├── <span class="code-string">order_agent.py</span>            <span class="code-comment"># 订单智能体 (ReAct)</span>
+│   │   ├── <span class="code-string">logistics_agent.py</span>        <span class="code-comment"># 物流智能体 (ReAct)</span>
+│   │   ├── <span class="code-string">postsale_agent.py</span>         <span class="code-comment"># 售后智能体 (ReAct)</span>
+│   │   ├── <span class="code-string">product_agent.py</span>          <span class="code-comment"># 商品智能体 (ReAct)</span>
+│   │   └── <span class="code-string">faq_agent.py</span>              <span class="code-comment"># FAQ 智能体 (ReAct)</span>
+│   ├── <span class="code-keyword">tools/</span>                        <span class="code-comment"># @tool 工具函数</span>
+│   │   ├── <span class="code-string">order_tools.py</span>            <span class="code-comment"># 订单工具 (5个)</span>
+│   │   ├── <span class="code-string">logistics_tools.py</span>        <span class="code-comment"># 物流工具 (4个)</span>
+│   │   ├── <span class="code-string">postsale_tools.py</span>         <span class="code-comment"># 售后工具 (3个)</span>
+│   │   ├── <span class="code-string">product_tools.py</span>          <span class="code-comment"># 商品工具 (2个, Neo4j)</span>
+│   │   └── <span class="code-string">faq_tools.py</span>              <span class="code-comment"># FAQ 工具 (1个, Hybrid RAG)</span>
+│   ├── <span class="code-keyword">chat/</span>                         <span class="code-comment"># 对话模块</span>
+│   │   ├── <span class="code-string">router.py</span>                 <span class="code-comment"># 聊天 API 路由</span>
+│   │   ├── <span class="code-string">schemas.py</span>                <span class="code-comment"># 请求/响应 Pydantic 模型</span>
+│   │   └── <span class="code-string">service.py</span>                <span class="code-comment"># 对话核心编排逻辑</span>
+│   ├── <span class="code-keyword">auth/</span>                         <span class="code-comment"># 认证模块</span>
+│   │   ├── <span class="code-string">router.py</span>                 <span class="code-comment"># 注册/登录/刷新 API</span>
+│   │   ├── <span class="code-string">models.py</span>                 <span class="code-comment"># AuthUser ORM 模型</span>
+│   │   ├── <span class="code-string">dependencies.py</span>           <span class="code-comment"># JWT 依赖注入</span>
+│   │   └── <span class="code-string">password.py</span>               <span class="code-comment"># bcrypt 加密</span>
+│   ├── <span class="code-keyword">database/</span>                     <span class="code-comment"># 数据库连接</span>
+│   │   ├── <span class="code-string">engine.py</span>                 <span class="code-comment"># SQLAlchemy 引擎</span>
+│   │   └── <span class="code-string">redis_client.py</span>           <span class="code-comment"># 异步 Redis 客户端</span>
+│   ├── <span class="code-keyword">middleware/</span>                    <span class="code-comment"># 中间件</span>
+│   │   └── <span class="code-string">rate_limit.py</span>             <span class="code-comment"># Redis 速率限制</span>
+│   └── <span class="code-keyword">rag/</span>                          <span class="code-comment"># RAG 模块 (复用自 langchain_cs)</span>
+│
+├── <span class="code-keyword">langchain_cs/</span>                     <span class="code-comment"># 辅助服务 - LangChain 单智能体系统</span>
+│   ├── <span class="code-string">api.py</span>                        <span class="code-comment"># 独立 FastAPI 应用</span>
+│   ├── <span class="code-string">agent.py</span>                      <span class="code-comment"># 单智能体 (3 tools)</span>
+│   ├── <span class="code-string">hybrid_rag.py</span>                 <span class="code-comment"># FAISS + BM25 + RRF 混合检索</span>
+│   ├── <span class="code-string">ecommerce_graph_rag.py</span>        <span class="code-comment"># Neo4j 图谱 RAG 管线</span>
+│   ├── <span class="code-string">embeddings_bge.py</span>             <span class="code-comment"># BGE 中文向量模型</span>
+│   ├── <span class="code-string">index_builder.py</span>              <span class="code-comment"># FAISS 索引构建（批量加载 knowledge_base/）</span>
+│   └── <span class="code-keyword">web/</span>                          <span class="code-comment"># 内嵌 Web UI</span>
+│
+├── <span class="code-keyword">db/</span>                               <span class="code-comment"># 数据库模块</span>
+│   ├── <span class="code-string">db.py</span>                         <span class="code-comment"># 连接引擎 & SessionLocal</span>
+│   └── <span class="code-string">db_table_class.py</span>             <span class="code-comment"># 14 张表 ORM 定义</span>
+│
+├── <span class="code-keyword">knowledge_base/</span>                   <span class="code-comment"># RAG 知识库文档 (.docx)</span>
+│   ├── <span class="code-string">退换货政策.docx</span>
+│   ├── <span class="code-string">配送物流政策.docx</span>
+│   ├── <span class="code-string">支付与发票政策.docx</span>
+│   ├── <span class="code-string">会员与积分政策.docx</span>
+│   ├── <span class="code-string">账户与安全政策.docx</span>
+│   ├── <span class="code-string">售后服务政策.docx</span>
+│   └── <span class="code-string">平台服务条款.docx</span>
+│
+├── <span class="code-string">generate_faq_docs.py</span>              <span class="code-comment"># FAQ 文档生成脚本</span>
+│
+└── <span class="code-keyword">frontend/</span>                         <span class="code-comment"># Vue 3 前端应用</span>
+    ├── <span class="code-string">package.json</span>
+    └── <span class="code-keyword">src/</span>
+        ├── <span class="code-string">main.ts</span>                   <span class="code-comment"># 应用入口</span>
+        ├── <span class="code-string">App.vue</span>                   <span class="code-comment"># 根组件</span>
+        ├── <span class="code-keyword">api/</span>                      <span class="code-comment"># Axios + SSE 封装</span>
+        ├── <span class="code-keyword">stores/</span>                   <span class="code-comment"># Pinia 状态管理</span>
+        ├── <span class="code-keyword">views/</span>                    <span class="code-comment"># 页面视图</span>
+        └── <span class="code-keyword">components/</span>               <span class="code-comment"># 通用组件 (ChatWidget 等)</span></code></pre>
+            </div>
+        </div>
+
+        <!-- ========== 运行说明 ========== -->
+
+        <!-- 环境要求 -->
+        <div class="section section-anchor" id="requirements">
+            <h2 class="section-title">环境要求</h2>
+            <div class="cards-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                <div class="card" style="text-align:center;">
+                    <h3>Python</h3>
+                    <p style="font-size:24px; font-weight:700; color:var(--primary); margin:8px 0;">3.10+</p>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <h3>Node.js</h3>
+                    <p style="font-size:24px; font-weight:700; color:var(--success); margin:8px 0;">18+</p>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <h3>MySQL</h3>
+                    <p style="font-size:24px; font-weight:700; color:var(--accent); margin:8px 0;">8.0+</p>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <h3>Redis</h3>
+                    <p style="font-size:24px; font-weight:700; color:var(--danger); margin:8px 0;">7.0+</p>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <h3>Neo4j</h3>
+                    <p style="font-size:24px; font-weight:700; color:var(--warning); margin:8px 0;">5.x</p>
+                </div>
+            </div>
+            <div class="info-box tip">
+                <span class="info-box-icon">💡</span>
+                <div>Ollama 为可选依赖，仅在需要本地构建 FAISS 索引时使用（用于加载 BGE 嵌入模型）。</div>
+            </div>
+        </div>
+
+        <!-- 环境搭建 -->
+        <div class="section section-anchor" id="setup">
+            <h2 class="section-title">环境搭建</h2>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>克隆项目</h3>
+                    <p>获取项目源代码到本地。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code>git clone &lt;repository-url&gt;
+<span class="code-keyword">cd</span> new_assistant</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>安装后端依赖</h3>
+                    <p>安装 Python 相关依赖包。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code>pip install fastapi uvicorn langchain langchain-openai
+pip install langchain-community langgraph neo4j
+pip install faiss-cpu sentence-transformers
+pip install sqlalchemy pymysql redis
+pip install python-jose<span class="code-string">[cryptography]</span> bcrypt
+pip install jieba unstructured python-docx python-dotenv anyio</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>安装前端依赖</h3>
+                    <p>进入前端目录安装 npm 包。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code><span class="code-keyword">cd</span> frontend
+npm install</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>启动基础服务</h3>
+                    <p>确保 MySQL、Redis、Neo4j 服务已启动并可访问。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code><span class="code-comment"># MySQL - 创建数据库</span>
+mysql -u root -p -e <span class="code-string">"CREATE DATABASE ecs CHARACTER SET utf8mb4;"</span>
+
+<span class="code-comment"># Redis - 启动服务</span>
+redis-server
+
+<span class="code-comment"># Neo4j - 在 Neo4j Browser 中创建数据库</span>
+<span class="code-comment"># 执行: CREATE DATABASE shopping</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <h3>配置环境变量</h3>
+                    <p>编辑项目根目录下的 <code>.env</code> 文件，填入实际的服务连接信息。</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <h3>构建 FAISS 索引（首次使用）</h3>
+                    <p>将 <code>knowledge_base/</code> 目录下的知识库文档批量加载并构建为向量索引。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code>python -m langchain_cs.index_builder</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">7</div>
+                    <h3>启动后端服务</h3>
+                    <p>启动 FastAPI 应用，默认监听 8000 端口。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code>uvicorn langgraph_cs.main:app --host <span class="code-number">0.0.0.0</span> --port <span class="code-number">8000</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">8</div>
+                    <h3>启动前端服务</h3>
+                    <p>启动 Vite 开发服务器，默认运行在 5173 端口。</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <div class="code-dots"><i></i><i></i><i></i></div>
+                            <span>Terminal</span>
+                        </div>
+<pre><code><span class="code-keyword">cd</span> frontend
+npm run dev</code></pre>
+                    </div>
+                    <div class="info-box tip">
+                        <span class="info-box-icon">✅</span>
+                        <div>启动完成后，访问 <strong>http://localhost:5173</strong> 即可使用系统。API 请求会自动代理到后端 8000 端口。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置说明 -->
+        <div class="section section-anchor" id="config">
+            <h2 class="section-title">配置说明</h2>
+            <p class="section-desc">所有配置项通过项目根目录的 <code>.env</code> 文件管理，以下是关键配置项说明。</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots"><i></i><i></i><i></i></div>
+                    <span>.env</span>
+                </div>
+<pre><code><span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-comment"># LLM 配置</span>
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-variable">DASHSCOPE_API_KEY</span>=<span class="code-string">sk-your-api-key</span>          <span class="code-comment"># 阿里云 DashScope API 密钥</span>
+<span class="code-variable">LLM_MODEL_NAME</span>=<span class="code-string">qwen3.5-397b-a17b</span>          <span class="code-comment"># 子智能体使用的主力模型</span>
+<span class="code-variable">SUPERVISOR_MODEL_NAME</span>=<span class="code-string">qwen-plus</span>            <span class="code-comment"># Supervisor 路由模型 (轻量快速)</span>
+
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-comment"># MySQL 配置</span>
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-variable">MYSQL_HOST</span>=<span class="code-string">localhost</span>
+<span class="code-variable">MYSQL_PORT</span>=<span class="code-number">3306</span>
+<span class="code-variable">MYSQL_DATABASE</span>=<span class="code-string">ecs</span>
+<span class="code-variable">MYSQL_USER</span>=<span class="code-string">root</span>
+<span class="code-variable">MYSQL_PASSWORD</span>=<span class="code-string">your_password</span>
+
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-comment"># Redis 配置</span>
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-variable">REDIS_URL</span>=<span class="code-string">redis://localhost:6379/0</span>
+
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-comment"># Neo4j 配置</span>
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-variable">NEO4J_URI</span>=<span class="code-string">bolt://localhost:7687</span>
+<span class="code-variable">NEO4J_USER</span>=<span class="code-string">neo4j</span>
+<span class="code-variable">NEO4J_PASSWORD</span>=<span class="code-string">your_password</span>
+<span class="code-variable">NEO4J_DATABASE</span>=<span class="code-string">shopping</span>
+
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-comment"># JWT 认证配置</span>
+<span class="code-comment"># ─────────────────────────────────────────────</span>
+<span class="code-variable">JWT_SECRET</span>=<span class="code-string">change-me-in-production</span>        <span class="code-comment"># 生产环境务必更换为强随机字符串</span>
+<span class="code-variable">JWT_ACCESS_TOKEN_EXPIRE_MINUTES</span>=<span class="code-number">30</span>       <span class="code-comment"># Access Token 有效期 (分钟)</span>
+<span class="code-variable">JWT_REFRESH_TOKEN_EXPIRE_DAYS</span>=<span class="code-number">7</span>          <span class="code-comment"># Refresh Token 有效期 (天)</span></code></pre>
+            </div>
+
+            <div class="info-box warning">
+                <span class="info-box-icon">⚠️</span>
+                <div><strong>安全提醒：</strong>生产环境部署前，务必更换 <code>JWT_SECRET</code> 和所有数据库默认密码。<code>.env</code> 文件不应提交到版本控制系统。</div>
+            </div>
+        </div>
+
+        <!-- 启动服务 -->
+        <div class="section section-anchor" id="startup">
+            <h2 class="section-title">启动服务</h2>
+            <p class="section-desc">系统需要同时运行后端和前端服务，建议使用多个终端窗口。</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>服务</th><th>启动命令</th><th>默认端口</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>后端 API</strong></td>
+                            <td><code>uvicorn langgraph_cs.main:app --host 0.0.0.0 --port 8000</code></td>
+                            <td>8000</td>
+                            <td>主服务，包含认证、对话、地区接口</td>
+                        </tr>
+                        <tr>
+                            <td><strong>前端开发</strong></td>
+                            <td><code>cd frontend && npm run dev</code></td>
+                            <td>5173</td>
+                            <td>Vite 开发服务器，API 代理到后端</td>
+                        </tr>
+                        <tr>
+                            <td><strong>辅助服务</strong></td>
+                            <td><code>uvicorn langchain_cs.api:app --port 8001</code></td>
+                            <td>8001</td>
+                            <td>可选，单智能体调试用，含内嵌 Web UI</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CLI 调试</strong></td>
+                            <td><code>python -m langchain_cs.run_chat --user-id test</code></td>
+                            <td>-</td>
+                            <td>可选，命令行交互式调试</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box tip">
+                <span class="info-box-icon">💡</span>
+                <div>开发时可使用 <code>uvicorn langgraph_cs.main:app --reload</code> 启用热重载，修改代码后自动重启。</div>
+            </div>
+        </div>
+
+        <!-- API 接口 -->
+        <div class="section section-anchor" id="api">
+            <h2 class="section-title">API 接口</h2>
+            <p class="section-desc">后端提供 RESTful API，所有接口前缀为 <code>/api/v1</code>（健康检查除外）。</p>
+
+            <div class="endpoint-group">
+                <div class="endpoint-group-title">认证接口</div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/v1/auth/register</span>
+                    <span class="endpoint-desc">用户注册</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/v1/auth/login</span>
+                    <span class="endpoint-desc">用户登录，返回 JWT Token</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/v1/auth/refresh</span>
+                    <span class="endpoint-desc">刷新 Access Token</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/v1/auth/me</span>
+                    <span class="endpoint-desc">获取当前登录用户信息</span>
+                </div>
+            </div>
+
+            <div class="endpoint-group">
+                <div class="endpoint-group-title">对话接口</div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/v1/chat</span>
+                    <span class="endpoint-desc">同步对话（等待完整响应）</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/v1/chat/stream</span>
+                    <span class="endpoint-desc">SSE 流式对话（逐 token 推送）</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/v1/chat/history</span>
+                    <span class="endpoint-desc">获取当前会话历史</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method delete">DELETE</span>
+                    <span class="endpoint-path">/api/v1/chat/history</span>
+                    <span class="endpoint-desc">清空当前会话历史</span>
+                </div>
+            </div>
+
+            <div class="endpoint-group">
+                <div class="endpoint-group-title">地区接口</div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/v1/regions/provinces</span>
+                    <span class="endpoint-desc">省份列表</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/v1/regions/cities</span>
+                    <span class="endpoint-desc">城市列表（按省份筛选）</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/v1/regions/districts</span>
+                    <span class="endpoint-desc">区县列表（按城市筛选）</span>
+                </div>
+            </div>
+
+            <div class="endpoint-group">
+                <div class="endpoint-group-title">系统接口</div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/health</span>
+                    <span class="endpoint-desc">服务健康检查</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据库设计 -->
+        <div class="section section-anchor" id="database">
+            <h2 class="section-title">数据库设计</h2>
+            <p class="section-desc">系统共使用 14 张核心数据表，覆盖用户、订单、商品、物流、售后全业务域。</p>
+
+            <div class="db-groups">
+                <div class="db-group">
+                    <h4>用户相关</h4>
+                    <div class="db-table">user_info</div>
+                    <div class="db-table">auth_user</div>
+                </div>
+                <div class="db-group">
+                    <h4>订单相关</h4>
+                    <div class="db-table">order_info</div>
+                    <div class="db-table">order_detail</div>
+                    <div class="db-table">order_status</div>
+                </div>
+                <div class="db-group">
+                    <h4>商品相关</h4>
+                    <div class="db-table">sku_info</div>
+                    <div class="db-table">product_category</div>
+                </div>
+                <div class="db-group">
+                    <h4>地址相关</h4>
+                    <div class="db-table">receive_info</div>
+                    <div class="db-table">region</div>
+                </div>
+                <div class="db-group">
+                    <h4>物流相关</h4>
+                    <div class="db-table">logistics</div>
+                    <div class="db-table">logistics_company</div>
+                    <div class="db-table">logistics_complaint</div>
+                    <div class="db-table">logistics_complaints_record</div>
+                </div>
+                <div class="db-group">
+                    <h4>售后相关</h4>
+                    <div class="db-table">postsale</div>
+                    <div class="db-table">postsale_status</div>
+                    <div class="db-table">postsale_reason</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAG 知识库 -->
+        <div class="section section-anchor" id="knowledge-base">
+            <h2 class="section-title">RAG 知识库</h2>
+            <p class="section-desc">
+                系统预置了 7 份 FAQ 知识库文档（.docx），存放在 <code>knowledge_base/</code> 目录下，
+                按「第X条」结构组织，共 <strong>72 个知识条目</strong>，覆盖电商客服高频问题。
+                通过 <code>python -m langchain_cs.index_builder</code> 批量加载并构建 FAISS 向量索引。
+            </p>
+
+            <div class="cards-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                <div class="card">
+                    <div class="card-icon blue">🔄</div>
+                    <h3>退换货政策</h3>
+                    <p>七天无理由、退款流程、特殊商品规则（电子产品、服装、食品、家电）</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon green">🚚</div>
+                    <h3>配送物流政策</h3>
+                    <p>配送时效、运费标准、快递公司、签收验货、拒收处理</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon purple">💳</div>
+                    <h3>支付与发票政策</h3>
+                    <p>支付方式、花呗分期、信用卡、发票开具与修改</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon orange">👥</div>
+                    <h3>会员与积分政策</h3>
+                    <p>会员等级体系、积分获取与使用、有效期规则</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon cyan">🔐</div>
+                    <h3>账户与安全政策</h3>
+                    <p>账户注册、信息修改、隐私保护、数据安全</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon pink">🛠️</div>
+                    <h3>售后服务政策</h3>
+                    <p>退款/退货/换货/维修、质量问题理赔、物流损坏处理</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#fef3c7; color:#d97706;">📋</div>
+                    <h3>平台服务条款</h3>
+                    <p>服务说明、用户行为规范、争议处理机制</p>
+                </div>
+            </div>
+
+            <div class="info-box tip">
+                <span class="info-box-icon">💡</span>
+                <div>
+                    添加新知识文档：在 <code>knowledge_base/</code> 目录下放置 .docx 文件，使用「第X条 标题」格式组织内容，
+                    然后运行 <code>python -m langchain_cs.index_builder</code> 重建向量索引。
+                    也可运行 <code>python generate_faq_docs.py</code> 重新生成所有预置文档。
+                </div>
+            </div>
+        </div>
+
+        <!-- 部署说明 -->
+        <div class="section section-anchor" id="deployment">
+            <h2 class="section-title">部署说明</h2>
+            <p class="section-desc">生产环境部署前的关键检查清单。</p>
+
+            <ul class="checklist">
+                <li><strong>JWT 密钥</strong> — 更换 <code>.env</code> 中的 <code>JWT_SECRET</code> 为 32 位以上强随机字符串</li>
+                <li><strong>数据库密码</strong> — 更换 MySQL、Redis、Neo4j 所有默认密码</li>
+                <li><strong>CORS 配置</strong> — 在 <code>langgraph_cs/config.py</code> 中限制 <code>CORS_ORIGINS</code> 为实际前端域名</li>
+                <li><strong>HTTPS</strong> — 配置 Nginx / Caddy 反向代理，启用 TLS</li>
+                <li><strong>速率限制</strong> — 默认每 IP 每分钟 60 次请求，可根据业务需求调整</li>
+                <li><strong>.env 文件</strong> — 确保不提交到 Git，加入 <code>.gitignore</code></li>
+                <li><strong>日志级别</strong> — 生产环境设置 <code>LOG_LEVEL=WARNING</code>，避免过多日志输出</li>
+            </ul>
+        </div>
+
+        <!-- 故障排查 -->
+        <div class="section section-anchor" id="troubleshooting">
+            <h2 class="section-title">故障排查</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>问题现象</th><th>可能原因</th><th>解决方案</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LLM 无响应</td>
+                            <td>DashScope API Key 无效或过期</td>
+                            <td>检查 <code>.env</code> 中的 <code>DASHSCOPE_API_KEY</code></td>
+                        </tr>
+                        <tr>
+                            <td>工具调用失败</td>
+                            <td>MySQL 连接异常</td>
+                            <td>检查 MySQL 服务状态和连接配置</td>
+                        </tr>
+                        <tr>
+                            <td>商品查询无结果</td>
+                            <td>Neo4j 索引未创建</td>
+                            <td>在 Neo4j 中创建向量索引和全文索引</td>
+                        </tr>
+                        <tr>
+                            <td>前端无法连接后端</td>
+                            <td>CORS 或代理配置问题</td>
+                            <td>检查 <code>CORS_ORIGINS</code> 和 Vite 代理设置</td>
+                        </tr>
+                        <tr>
+                            <td>Redis 连接失败</td>
+                            <td>Redis 服务未启动</td>
+                            <td>执行 <code>redis-server</code> 启动服务</td>
+                        </tr>
+                        <tr>
+                            <td>流式响应中断</td>
+                            <td>SSE 连接超时</td>
+                            <td>检查反向代理超时配置（建议 &gt; 60s）</td>
+                        </tr>
+                        <tr>
+                            <td>FAISS 索引为空</td>
+                            <td>未运行索引构建</td>
+                            <td>执行 <code>python -m langchain_cs.index_builder</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin: 24px 0 12px; font-size: 16px;">健康检查命令</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots"><i></i><i></i><i></i></div>
+                    <span>Terminal</span>
+                </div>
+<pre><code><span class="code-comment"># 后端健康检查</span>
+curl http://localhost:<span class="code-number">8000</span>/api/health
+
+<span class="code-comment"># Redis 连接检查</span>
+redis-cli ping
+
+<span class="code-comment"># MySQL 连接检查</span>
+mysql -u root -p -e <span class="code-string">"SELECT 1;"</span>
+
+<span class="code-comment"># Neo4j 连接检查 (在 Neo4j Browser 中执行)</span>
+<span class="code-keyword">RETURN</span> <span class="code-number">1</span></code></pre>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>ECS 智选商城 AI 智能客服系统 &mdash; 项目文档</p>
+            <p style="margin-top:4px;">Last Updated: 2026-05-11 (v2)</p>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    // Active nav link tracking on scroll
+    const sections = document.querySelectorAll('.section-anchor');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                const id = entry.target.getAttribute('id');
+                const activeLink = document.querySelector(`.nav-link[href="#${id}"]`);
+                if (activeLink) activeLink.classList.add('active');
+            }
+        });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+
+    // Close sidebar on mobile when clicking a link
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                document.querySelector('.sidebar').classList.remove('open');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

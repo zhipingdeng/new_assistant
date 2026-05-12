@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能客服 RAG 控制台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=Noto+Serif+SC:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <div class="brand">
+          <h1>智能客服 RAG</h1>
+          <p>MySQL 订单 · Neo4j 商品图谱 · FAISS + BM25 混合检索</p>
+        </div>
+        <div class="controls">
+          <label class="field">
+            <span>用户 ID</span>
+            <input
+              type="text"
+              id="userId"
+              placeholder="用于订单查询/图谱，如 176"
+              autocomplete="off"
+            />
+          </label>
+          <label class="field token-field">
+            <span>API Token</span>
+            <input
+              type="password"
+              id="apiToken"
+              placeholder="未设置 CS_API_BEARER_TOKEN 可留空"
+              autocomplete="off"
+            />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="useStream" checked />
+            <span>流式输出</span>
+          </label>
+        </div>
+      </header>
+
+      <main class="chat" id="chat">
+        <div class="empty" id="emptyHint">
+          <p>在下方输入问题，系统将自动选用 FAQ 向量、商品图谱与订单工具。</p>
+        </div>
+      </main>
+
+      <footer class="composer">
+        <textarea
+          id="input"
+          rows="2"
+          placeholder="例如：平台退换货政策是什么？ / 我的订单有哪些？ / 有华为的笔记本吗？"
+        ></textarea>
+        <div class="composer-bar">
+          <span class="hint" id="status">就绪</span>
+          <button type="button" id="send">发送</button>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
